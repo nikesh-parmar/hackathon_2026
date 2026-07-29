@@ -1,0 +1,19 @@
+{
+  "name": "digital-client-services",
+  "version": "0.1.0",
+  "description": "Digital Client Services — local Bloomreach MCP connect + project selection",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "open": "^10.1.0"
+  }
+}

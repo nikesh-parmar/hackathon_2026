@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+:root {
+  --br-yellow: #f5df0f;
+  --br-ink: #14213d;
+  --br-page: #f4f5f7;
+  --br-surface: #f4f5f7;
+  --br-white: #ffffff;
+  --br-border: #e4e7ec;
+  --br-muted: #5b657a;
+  --br-success: #1f7a4c;
+  --br-success-soft: #e8f6ef;
+  --br-warning: #9a6700;
+  --br-warning-soft: #fff6db;
+  --br-danger: #b42318;
+  --br-danger-soft: #fef3f2;
+  --background: var(--br-page);
+  --foreground: var(--br-ink);
+}
+
+@theme inline {
+  --color-br-yellow: var(--br-yellow);
+  --color-br-ink: var(--br-ink);
+  --color-br-page: var(--br-page);
+  --color-br-surface: var(--br-surface);
+  --color-br-white: var(--br-white);
+  --color-br-border: var(--br-border);
+  --color-br-muted: var(--br-muted);
+  --color-br-success: var(--br-success);
+  --color-br-success-soft: var(--br-success-soft);
+  --color-br-warning: var(--br-warning);
+  --color-br-warning-soft: var(--br-warning-soft);
+  --color-br-danger: var(--br-danger);
+  --color-br-danger-soft: var(--br-danger-soft);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-sora);
+  --max-width-content: 1100px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --br-page: #0f1522;
+    --br-surface: #1a2233;
+    --br-white: #151c2c;
+    --br-border: #2a354b;
+    --br-muted: #a8b0c0;
+    --br-ink: #f3f5f8;
+    --br-success-soft: #143526;
+    --br-warning-soft: #3a2e0c;
+    --br-danger-soft: #3a1714;
+    --background: var(--br-page);
+    --foreground: var(--br-ink);
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), ui-sans-serif, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif, sans-serif;
+}
+
+.max-w-content {
+  max-width: var(--max-width-content);
+}
+
+@media print {
+  body {
+    background: white !important;
+    color: #14213d !important;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .print\:break-inside-avoid {
+    break-inside: avoid;
+  }
+
+  header {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  a {
+    text-decoration: none !important;
+    color: inherit !important;
+  }
+}

@@ -1,0 +1,868 @@
+{
+  "meta": {
+    "run_id": "run_fixture_northstar_001",
+    "project_id": "prj_northstar_prod",
+    "project_name": "Northstar Retail — Production",
+    "collected_at": "2026-07-28T14:32:00.000Z",
+    "region": "EU",
+    "partial_failures": [
+      {
+        "area": "recommendations",
+        "reason": "Recommendation catalogue sync timed out during collection."
+      }
+    ]
+  },
+  "setup": {
+    "identifiers": [
+      {
+        "name": "registered",
+        "type": "hard",
+        "transform_lowercase": true,
+        "transform_trim": true
+      },
+      {
+        "name": "email_id",
+        "type": "hard",
+        "transform_lowercase": null,
+        "transform_trim": null
+      },
+      {
+        "name": "cookie",
+        "type": "soft",
+        "transform_lowercase": false,
+        "transform_trim": true
+      },
+      {
+        "name": "shopify_id",
+        "type": "hard",
+        "transform_lowercase": false,
+        "transform_trim": false
+      }
+    ],
+    "events": [
+      {
+        "type": "purchase",
+        "name": "Purchase",
+        "description": "Purchase tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 12
+      },
+      {
+        "type": "purchase_item",
+        "name": "Purchase item",
+        "description": "Purchase item tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 8
+      },
+      {
+        "type": "view_item",
+        "name": "View item",
+        "description": "View item tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 6
+      },
+      {
+        "type": "view_category",
+        "name": "View category",
+        "description": "View category tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 4
+      },
+      {
+        "type": "checkout",
+        "name": "Checkout started",
+        "description": "Checkout started tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 7
+      },
+      {
+        "type": "search",
+        "name": "Site search",
+        "description": "Site search tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": false,
+        "property_count": 3
+      },
+      {
+        "type": "returned_purchase",
+        "name": "Returned purchase",
+        "description": "Returned purchase tracking",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 5
+      },
+      {
+        "type": "return_item",
+        "name": "Return item",
+        "description": "Return item tracking",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": false,
+        "property_count": 4
+      },
+      {
+        "type": "page_visit",
+        "name": "Page visit",
+        "description": "Page visit tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 5
+      },
+      {
+        "type": "session_start",
+        "name": "Session start",
+        "description": "Session start tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 2
+      },
+      {
+        "type": "banner",
+        "name": "Banner click",
+        "description": "Banner click tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": false,
+        "property_count": 3
+      },
+      {
+        "type": "consent",
+        "name": "Consent update",
+        "description": "Consent update tracking",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 4
+      },
+      {
+        "type": "double_opt_in",
+        "name": "Double opt-in",
+        "description": "Double opt-in tracking",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 2
+      },
+      {
+        "type": "campaign",
+        "name": "Campaign interaction",
+        "description": "Campaign interaction tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 6
+      },
+      {
+        "type": "email_click",
+        "name": "Email click",
+        "description": "Email click tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": false,
+        "property_count": 3
+      },
+      {
+        "type": "email_open",
+        "name": "Email open",
+        "description": "Email open tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": false,
+        "property_count": 2
+      },
+      {
+        "type": "registration",
+        "name": "Account registration",
+        "description": "Account registration tracking",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 5
+      },
+      {
+        "type": "login",
+        "name": "Customer login",
+        "description": "Customer login tracking",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 3
+      },
+      {
+        "type": "newsletter_optin",
+        "name": "Newsletter opt-in",
+        "description": "Newsletter opt-in tracking",
+        "source": "user",
+        "used": false,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 2
+      },
+      {
+        "type": "legacy_cart",
+        "name": "Legacy cart sync",
+        "description": "Legacy cart sync tracking",
+        "source": "user",
+        "used": false,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": false,
+        "property_count": 4
+      },
+      {
+        "type": "debug_ping",
+        "name": null,
+        "description": null,
+        "source": "user",
+        "used": false,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": false,
+        "property_count": 1
+      },
+      {
+        "type": "internal_test",
+        "name": "Internal test event",
+        "description": "Internal test event tracking",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "forbidden": true,
+        "deleting": false,
+        "real_time_analytics": false,
+        "property_count": 1
+      },
+      {
+        "type": "recommendation_click",
+        "name": "Recommendation click",
+        "description": "Recommendation click tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 4
+      },
+      {
+        "type": "filter_apply",
+        "name": "Filter applied",
+        "description": "Filter applied tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": false,
+        "property_count": 3
+      },
+      {
+        "type": "sort_change",
+        "name": "Sort changed",
+        "description": "Sort changed tracking",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": false,
+        "property_count": 2
+      },
+      {
+        "type": "store_locator",
+        "name": "Store locator use",
+        "description": "Store locator use tracking",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 3
+      },
+      {
+        "type": "gift_card_view",
+        "name": "Gift card view",
+        "description": "Gift card view tracking",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 2
+      },
+      {
+        "type": "loyalty_enroll",
+        "name": "Loyalty enrolment",
+        "description": "Loyalty enrolment tracking",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "forbidden": false,
+        "deleting": false,
+        "real_time_analytics": true,
+        "property_count": 4
+      }
+    ],
+    "properties": [
+      {
+        "property": "email",
+        "type": "string",
+        "description": "Primary email address",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "first_name",
+        "type": "string",
+        "description": "Given name",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "last_name",
+        "type": "string",
+        "description": "Family name",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "phone",
+        "type": "string",
+        "description": "Mobile phone",
+        "source": "user",
+        "used": false,
+        "private": false,
+        "deleting": false,
+        "example_values": null
+      },
+      {
+        "property": "birthday",
+        "type": "string",
+        "description": "Date of birth",
+        "source": "user",
+        "used": false,
+        "private": false,
+        "deleting": false,
+        "example_values": null
+      },
+      {
+        "property": "gender",
+        "type": "string",
+        "description": "Gender",
+        "source": "user",
+        "used": false,
+        "private": false,
+        "deleting": false,
+        "example_values": null
+      },
+      {
+        "property": "city",
+        "type": "string",
+        "description": "City",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "country",
+        "type": "string",
+        "description": "Country code",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "language",
+        "type": "string",
+        "description": "Preferred language",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "loyalty_tier",
+        "type": "string",
+        "description": "Loyalty tier",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "loyalty_points",
+        "type": "number",
+        "description": "Points balance",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "total_purchases",
+        "type": "number",
+        "description": "Lifetime purchases",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "total_spent",
+        "type": "number",
+        "description": "Lifetime spend",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "last_purchase_date",
+        "type": "string",
+        "description": "Last purchase date",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "avg_order_value",
+        "type": "number",
+        "description": "Average order value",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "preferred_category",
+        "type": "string",
+        "description": "Top category",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "newsletter",
+        "type": "boolean",
+        "description": "Newsletter subscribed",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "sms_opt_in",
+        "type": "boolean",
+        "description": "SMS opted in",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "push_opt_in",
+        "type": "boolean",
+        "description": "Push opted in",
+        "source": "user",
+        "used": false,
+        "private": false,
+        "deleting": false,
+        "example_values": null
+      },
+      {
+        "property": "abandoned_cart",
+        "type": "boolean",
+        "description": "Has open cart",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "cart_value",
+        "type": "number",
+        "description": "Current cart value",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "wishlist_count",
+        "type": "number",
+        "description": "Wishlist items",
+        "source": "data",
+        "used": false,
+        "private": false,
+        "deleting": false,
+        "example_values": null
+      },
+      {
+        "property": "clv_score",
+        "type": "number",
+        "description": "Predicted CLV",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "churn_risk",
+        "type": "number",
+        "description": "Churn risk score",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "segment_vip",
+        "type": "boolean",
+        "description": "VIP segment flag",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "segment_new",
+        "type": "boolean",
+        "description": "New customer flag",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "store_id",
+        "type": "string",
+        "description": "Preferred store",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "shopify_tags",
+        "type": "string",
+        "description": "Shopify tags",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": true,
+        "example_values": "sample"
+      },
+      {
+        "property": "utm_source",
+        "type": "string",
+        "description": "Acquisition source",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "utm_campaign",
+        "type": "string",
+        "description": "Acquisition campaign",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "device_type",
+        "type": "string",
+        "description": "Primary device",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "browser",
+        "type": "string",
+        "description": "Primary browser",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "os",
+        "type": "string",
+        "description": "Primary OS",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "first_seen",
+        "type": "string",
+        "description": "First seen date",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "last_seen",
+        "type": "string",
+        "description": "Last seen date",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "session_count",
+        "type": "number",
+        "description": "Session count",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "email_engagement",
+        "type": "number",
+        "description": "Email engagement score",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "rfm_recency",
+        "type": "number",
+        "description": "RFM recency",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "rfm_frequency",
+        "type": "number",
+        "description": "RFM frequency",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "rfm_monetary",
+        "type": "number",
+        "description": "RFM monetary",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "size_pref",
+        "type": "string",
+        "description": "Preferred size",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "color_pref",
+        "type": "string",
+        "description": "Preferred colour",
+        "source": "user",
+        "used": false,
+        "private": false,
+        "deleting": false,
+        "example_values": null
+      },
+      {
+        "property": "brand_pref",
+        "type": "string",
+        "description": "Preferred brand",
+        "source": "user",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "currency",
+        "type": "string",
+        "description": "Preferred currency",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      },
+      {
+        "property": "timezone",
+        "type": "string",
+        "description": "Customer timezone",
+        "source": "data",
+        "used": true,
+        "private": false,
+        "deleting": false,
+        "example_values": "sample"
+      }
+    ],
+    "property_limit": {
+      "max_customer_properties": 60,
+      "are_all_used": false
+    },
+    "catalog_count": 2,
+    "project_count": 3
+  },
+  "mapping": {
+    "standard_events": {
+      "purchase": "purchase",
+      "returned_purchase": "returned_purchase",
+      "purchase_item": "purchase_item",
+      "add_to_cart": null,
+      "remove_from_cart": null,
+      "view_item": "view_item",
+      "view_category": "view_category",
+      "return_item": "return_item",
+      "search": "search",
+      "add_to_wishlist": null,
+      "remove_from_wishlist": null,
+      "checkout": "checkout"
+    },
+    "customer_properties": {
+      "email": "email",
+      "phone": null,
+      "first_name": "first_name",
+      "last_name": "last_name",
+      "gender": null,
+      "birthday": null,
+      "address": null
+    },
+    "consents": {
+      "newsletter": "newsletter",
+      "sms": "sms_opt_in"
+    }
+  }
+}
