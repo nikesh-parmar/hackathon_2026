@@ -19,7 +19,18 @@ Open [http://localhost:3000](http://localhost:3000) — redirects to `/performan
 | --- | --- |
 | `npm run dev` | Next.js development server |
 | `npm run build` | Production build |
-| `npm start` | Run production server |
+| `npm start` | Run production server (`next start` — requires a prior build) |
+
+## Render
+
+Web service settings:
+
+| Setting | Value |
+| --- | --- |
+| **Build command** | `npm install && npm run build` |
+| **Start command** | `npm start` |
+
+`npm start` alone is not enough — Next.js needs `.next` from `next build`. A `render.yaml` in the repo sets these commands automatically when using a Blueprint.
 
 ## Structure
 
