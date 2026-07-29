@@ -1,22 +1,42 @@
 import express from 'express';
-import open from 'open';
 import {
   BASE_URL,
-  HOST,
+  BIND_HOST,
   OPEN_BROWSER,
   PORT,
-  PUBLIC_DIR,
-  MCP_TARGETS
+  PUBLIC_DIR
 } from './config.js';
-import { mcpManager } from './mcp-manager.js';
+
+console.log(`[boot] starting Digital Client Services on ${BIND_HOST}:${PORT}`);
+console.log(`[boot] public URL: ${BASE_URL}`);
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.json());
-app.use(express.static(PUBLIC_DIR));
 
-function htmlPage(title, body) {
-  return `<!DOCTYPE html>
+// Bind ASAP so Render detects an open port before heavier MCP imports finish.
+app.get('/health', (_req, res) => {
+  res.status(200).json({ ok: true });
+});
+
+const server = app.listen(PORT, BIND_HOST, () => {
+  console.log(`[boot] listening on ${BIND_HOST}:${PORT}`);
+});
+
+server.on('error', (err) => {
+  console.error('[boot] listen failed:', err);
+  process.exit(1);
+});
+
+async function loadApp() {
+  const { default: open } = await import('open');
+  const { MCP_TARGETS } = await import('./config.js');
+  const { mcpManager } = await import('./mcp-manager.js');
+
+  app.use(express.json());
+  app.use(express.static(PUBLIC_DIR));
+
+  function htmlPage(title, body) {
+    return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -47,168 +67,166 @@ function htmlPage(title, body) {
   setTimeout(() => { window.location.href = '/'; }, 1200);
 </script>
 </body></html>`;
-}
-
-app.get('/health', (_req, res) => {
-  res.status(200).json({ ok: true });
-});
-
-app.get('/api/status', (_req, res) => {
-  res.json(mcpManager.getStatus());
-});
-
-app.post('/api/connect', async (_req, res) => {
-  try {
-    const result = await mcpManager.beginConnect();
-    res.json(result);
-  } catch (err) {
-    console.error('[api/connect]', err);
-    res.status(500).json({
-      error: err.message || 'Connect failed',
-      status: mcpManager.getStatus()
-    });
   }
-});
 
-app.post('/api/disconnect', async (_req, res) => {
-  try {
-    const status = await mcpManager.disconnect();
-    res.json({ ok: true, status });
-  } catch (err) {
-    console.error('[api/disconnect]', err);
-    res.status(500).json({ error: err.message || 'Disconnect failed' });
-  }
-});
+  app.get('/api/status', (_req, res) => {
+    res.json(mcpManager.getStatus());
+  });
 
-app.get('/api/organizations', async (_req, res) => {
-  try {
-    const data = await mcpManager.listOrganizations();
-    res.json(data);
-  } catch (err) {
-    const status = err.status || 500;
-    console.error('[api/organizations]', err);
-    res.status(status).json({ error: err.message || 'Failed to list organizations' });
-  }
-});
-
-app.get('/api/projects', async (req, res) => {
-  try {
-    const organizationId = String(req.query.organization_id || '').trim();
-    const data = await mcpManager.listProjects(organizationId);
-    res.json(data);
-  } catch (err) {
-    const status = err.status || 500;
-    console.error('[api/projects]', err);
-    res.status(status).json({ error: err.message || 'Failed to list projects' });
-  }
-});
-
-async function handleOAuthCallback(req, res, kind) {
-  try {
-    const code = req.query.code ? String(req.query.code) : '';
-    const error = req.query.error ? String(req.query.error) : '';
-    const state = req.query.state ? String(req.query.state) : '';
-
-    if (error) {
-      return res
-        .status(400)
-        .send(
-          htmlPage(
-            'Authorization failed',
-            `<h1>Authorization failed</h1><p>${error}</p><p><a href="/">Return to app</a></p>`
-          )
-        );
-    }
-
-    if (!code) {
-      return res
-        .status(400)
-        .send(
-          htmlPage(
-            'Missing code',
-            `<h1>Missing authorization code</h1><p><a href="/">Return to app</a></p>`
-          )
-        );
-    }
-
-    let mcpId = mcpManager.resolvePendingForCallback(kind);
-    if (!mcpId && state) {
-      // Optional: state may carry mcp id
-      const candidate = MCP_TARGETS.find((t) => t.id === state && t.kind === kind);
-      if (candidate) mcpId = candidate.id;
-    }
-    if (!mcpId) {
-      // Last resort: first target of this kind that is not connected
-      const next = MCP_TARGETS.find(
-        (t) => t.kind === kind && !mcpManager.getStatus().connections.find((c) => c.id === t.id)?.connected
-      );
-      mcpId = next?.id;
-    }
-
-    if (!mcpId) {
-      return res
-        .status(400)
-        .send(
-          htmlPage(
-            'No pending auth',
-            `<h1>No pending ${kind} authorization</h1><p><a href="/">Return to app</a></p>`
-          )
-        );
-    }
-
-    const result = await mcpManager.finishOAuth(mcpId, code);
-
-    if (!result.done && result.redirectUrl) {
-      console.log(`[oauth] Continuing with ${result.label}…`);
-      return res.redirect(result.redirectUrl);
-    }
-
-    return res.redirect('/?connected=1');
-  } catch (err) {
-    console.error(`[oauth/${kind}]`, err);
-    return res
-      .status(500)
-      .send(
-        htmlPage(
-          'OAuth error',
-          `<h1>OAuth error</h1><p>${err.message || String(err)}</p><p><a href="/">Return to app</a></p>`
-        )
-      );
-  }
-}
-
-app.get('/oauth/callback', (req, res) => handleOAuthCallback(req, res, 'loomi'));
-app.get('/oauth/glean/callback', (req, res) => handleOAuthCallback(req, res, 'glean'));
-
-app.get('*', (_req, res) => {
-  res.sendFile('index.html', { root: PUBLIC_DIR });
-});
-
-async function main() {
-  // Bind immediately so Render health checks succeed; reconnect tokens in background.
-  app.listen(PORT, HOST, async () => {
-    console.log(`Digital Client Services listening on ${HOST}:${PORT}`);
-    console.log(`Public URL (OAuth callbacks): ${BASE_URL}`);
-    console.log(
-      'MCP targets:',
-      MCP_TARGETS.map((t) => `${t.label} → ${t.url}`).join(', ')
-    );
-
-    mcpManager.softReconnectAll().catch((err) => {
-      console.warn('Background MCP reconnect failed:', err.message || err);
-    });
-
-    if (OPEN_BROWSER) {
-      try {
-        await open(BASE_URL);
-      } catch (err) {
-        console.warn('Could not open browser:', err.message);
-      }
+  app.post('/api/connect', async (_req, res) => {
+    try {
+      const result = await mcpManager.beginConnect();
+      res.json(result);
+    } catch (err) {
+      console.error('[api/connect]', err);
+      res.status(500).json({
+        error: err.message || 'Connect failed',
+        status: mcpManager.getStatus()
+      });
     }
   });
+
+  app.post('/api/disconnect', async (_req, res) => {
+    try {
+      const status = await mcpManager.disconnect();
+      res.json({ ok: true, status });
+    } catch (err) {
+      console.error('[api/disconnect]', err);
+      res.status(500).json({ error: err.message || 'Disconnect failed' });
+    }
+  });
+
+  app.get('/api/organizations', async (_req, res) => {
+    try {
+      const data = await mcpManager.listOrganizations();
+      res.json(data);
+    } catch (err) {
+      const status = err.status || 500;
+      console.error('[api/organizations]', err);
+      res.status(status).json({ error: err.message || 'Failed to list organizations' });
+    }
+  });
+
+  app.get('/api/projects', async (req, res) => {
+    try {
+      const organizationId = String(req.query.organization_id || '').trim();
+      const data = await mcpManager.listProjects(organizationId);
+      res.json(data);
+    } catch (err) {
+      const status = err.status || 500;
+      console.error('[api/projects]', err);
+      res.status(status).json({ error: err.message || 'Failed to list projects' });
+    }
+  });
+
+  async function handleOAuthCallback(req, res, kind) {
+    try {
+      const code = req.query.code ? String(req.query.code) : '';
+      const error = req.query.error ? String(req.query.error) : '';
+      const state = req.query.state ? String(req.query.state) : '';
+
+      if (error) {
+        return res
+          .status(400)
+          .send(
+            htmlPage(
+              'Authorization failed',
+              `<h1>Authorization failed</h1><p>${error}</p><p><a href="/">Return to app</a></p>`
+            )
+          );
+      }
+
+      if (!code) {
+        return res
+          .status(400)
+          .send(
+            htmlPage(
+              'Missing code',
+              `<h1>Missing authorization code</h1><p><a href="/">Return to app</a></p>`
+            )
+          );
+      }
+
+      let mcpId = mcpManager.resolvePendingForCallback(kind);
+      if (!mcpId && state) {
+        const candidate = MCP_TARGETS.find((t) => t.id === state && t.kind === kind);
+        if (candidate) mcpId = candidate.id;
+      }
+      if (!mcpId) {
+        const next = MCP_TARGETS.find(
+          (t) =>
+            t.kind === kind &&
+            !mcpManager.getStatus().connections.find((c) => c.id === t.id)?.connected
+        );
+        mcpId = next?.id;
+      }
+
+      if (!mcpId) {
+        return res
+          .status(400)
+          .send(
+            htmlPage(
+              'No pending auth',
+              `<h1>No pending ${kind} authorization</h1><p><a href="/">Return to app</a></p>`
+            )
+          );
+      }
+
+      const result = await mcpManager.finishOAuth(mcpId, code);
+
+      if (!result.done && result.redirectUrl) {
+        console.log(`[oauth] Continuing with ${result.label}…`);
+        return res.redirect(result.redirectUrl);
+      }
+
+      return res.redirect('/?connected=1');
+    } catch (err) {
+      console.error(`[oauth/${kind}]`, err);
+      return res
+        .status(500)
+        .send(
+          htmlPage(
+            'OAuth error',
+            `<h1>OAuth error</h1><p>${err.message || String(err)}</p><p><a href="/">Return to app</a></p>`
+          )
+        );
+    }
+  }
+
+  app.get('/oauth/callback', (req, res) => handleOAuthCallback(req, res, 'loomi'));
+  app.get('/oauth/glean/callback', (req, res) => handleOAuthCallback(req, res, 'glean'));
+
+  app.get('/', (_req, res) => {
+    res.sendFile('index.html', { root: PUBLIC_DIR });
+  });
+
+  // Express 4-compatible fallback (avoid bare "*" which breaks on newer routers)
+  app.use((req, res, next) => {
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      return res.sendFile('index.html', { root: PUBLIC_DIR });
+    }
+    return next();
+  });
+
+  console.log(
+    '[boot] MCP targets:',
+    MCP_TARGETS.map((t) => `${t.label} → ${t.url}`).join(', ')
+  );
+
+  mcpManager.softReconnectAll().catch((err) => {
+    console.warn('Background MCP reconnect failed:', err.message || err);
+  });
+
+  if (OPEN_BROWSER) {
+    try {
+      await open(BASE_URL);
+    } catch (err) {
+      console.warn('Could not open browser:', err.message);
+    }
+  }
 }
 
-main().catch((err) => {
-  console.error('Failed to start:', err);
+loadApp().catch((err) => {
+  console.error('[boot] Failed to load application routes:', err);
   process.exit(1);
 });

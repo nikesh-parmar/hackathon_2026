@@ -29,8 +29,9 @@ Copy `.env.example` to `.env` if you need overrides. Defaults:
 | `LOOMI_MCP_URLS` | `https://eu.connect.loomi.ai/mcp,https://uk.connect.loomi.ai/mcp` |
 | `GLEAN_MCP_URL` | `https://bloomreach-be.glean.com/mcp/default` |
 | `PORT` | `3847` (Render sets this) |
-| `HOST` | `localhost` locally; `0.0.0.0` on Render |
 | `BASE_URL` | Public origin for OAuth callbacks (defaults to `RENDER_EXTERNAL_URL` on Render) |
+
+The HTTP server always binds `0.0.0.0:$PORT` (required by Render). Do not set `HOST=localhost` in Render env vars.
 
 OAuth callbacks (local):
 

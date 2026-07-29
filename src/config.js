@@ -12,17 +12,17 @@ export const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 export const IS_RENDER = Boolean(process.env.RENDER);
 export const PORT = Number(process.env.PORT || 3847);
 
-// Render (and most PaaS) require binding 0.0.0.0 — localhost is unreachable.
-export const HOST = process.env.HOST || (IS_RENDER ? '0.0.0.0' : 'localhost');
+// Always bind all interfaces. Render scans 0.0.0.0 — never bind localhost there.
+// HOST from env is ignored for listening (common misconfig: HOST=localhost on Render).
+export const BIND_HOST = '0.0.0.0';
+export const HOST = BIND_HOST;
 
 function resolveBaseUrl() {
   const configured = (process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || '')
     .trim()
     .replace(/\/$/, '');
   if (configured) return configured;
-
-  const publicHost = HOST === '0.0.0.0' || HOST === '::' ? 'localhost' : HOST;
-  return `http://${publicHost}:${PORT}`;
+  return `http://localhost:${PORT}`;
 }
 
 export const BASE_URL = resolveBaseUrl();
