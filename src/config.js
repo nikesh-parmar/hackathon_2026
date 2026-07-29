@@ -27,6 +27,12 @@ function resolveBaseUrl() {
 
 export const BASE_URL = resolveBaseUrl();
 
+if (IS_RENDER && /localhost|127\.0\.0\.1/.test(BASE_URL)) {
+  console.warn(
+    `[config] BASE_URL is ${BASE_URL} on Render — set BASE_URL to your https://….onrender.com URL so OAuth callbacks work.`
+  );
+}
+
 export const LOOMI_CALLBACK_PATH = '/oauth/callback';
 export const GLEAN_CALLBACK_PATH = '/oauth/glean/callback';
 

@@ -126,6 +126,13 @@ export class McpManager {
             throw new Error(session.error);
           }
 
+          tokenStore.savePendingAuth({
+            mcpId: target.id,
+            kind: target.kind,
+            label: target.label,
+            startedAt: new Date().toISOString()
+          });
+
           return {
             done: false,
             redirectUrl,
@@ -140,39 +147,51 @@ export class McpManager {
       }
     }
 
+    tokenStore.clearPendingAuth();
     return { done: true, status: this.getStatus() };
   }
 
   /**
    * Complete OAuth for a pending MCP target, then continue the sequence.
+   *
+   * Important: after finishAuth, always connect with a *new* transport.
+   * The transport used for the initial UnauthorizedError attempt is already
+   * started and cannot be reused (SDK throws "already started").
    */
   async finishOAuth(mcpId, authorizationCode) {
+    const target = MCP_TARGETS.find((t) => t.id === mcpId);
+    if (!target) throw new Error(`Unknown MCP target: ${mcpId}`);
+
     const pending = this.pendingAuth.get(mcpId);
-    if (!pending) {
-      // Fallback: recreate transport if process restarted mid-flow
-      const target = MCP_TARGETS.find((t) => t.id === mcpId);
-      if (!target) throw new Error(`Unknown MCP target: ${mcpId}`);
-      const provider = new FileOAuthClientProvider({
+    const provider =
+      pending?.provider ||
+      new FileOAuthClientProvider({
         mcpId: target.id,
         redirectUrl: target.redirectUri
       });
-      const transport = new StreamableHTTPClientTransport(new URL(target.url), {
+
+    // Prefer the in-memory transport (has resource metadata from the 401),
+    // otherwise a fresh transport restored via persisted discovery state.
+    const authTransport =
+      pending?.transport ||
+      new StreamableHTTPClientTransport(new URL(target.url), {
         authProvider: provider
       });
-      await transport.finishAuth(authorizationCode);
-      this.pendingAuth.set(mcpId, { transport, provider });
-    } else {
-      await pending.transport.finishAuth(authorizationCode);
-    }
 
-    // Clear verifier after exchange; tokens are persisted by provider
+    console.log(`[oauth] Exchanging code for ${target.label} (${mcpId})`);
+    await authTransport.finishAuth(authorizationCode);
     tokenStore.clearVerifier(mcpId);
 
     try {
-      await this.#connectTarget(mcpId, { allowRedirect: false, reusePending: true });
-    } finally {
-      this.pendingAuth.delete(mcpId);
+      await authTransport.close?.();
+    } catch {
+      // ignore
     }
+    this.pendingAuth.delete(mcpId);
+
+    // Fresh transport + client now that tokens are on disk
+    await this.#connectTarget(mcpId, { allowRedirect: false, reusePending: false });
+    console.log(`[oauth] ${target.label} authorized and connected`);
 
     return this.beginConnect();
   }
@@ -185,6 +204,7 @@ export class McpManager {
       session.error = null;
     }
     this.pendingAuth.clear();
+    tokenStore.clearPendingAuth();
     this.orgSource.clear();
     return this.getStatus();
   }
@@ -430,15 +450,34 @@ export class McpManager {
     session.connected = false;
   }
 
-  /** Resolve which pending auth a callback belongs to (by callback path / kind). */
-  resolvePendingForCallback(kind) {
+  /**
+   * Resolve which pending auth a callback belongs to.
+   * Prefer OAuth state (mcpId), then in-memory pending, then disk, then kind.
+   */
+  resolvePendingForCallback(kind, stateMcpId) {
+    if (stateMcpId) {
+      const byState = MCP_TARGETS.find((t) => t.id === stateMcpId && t.kind === kind);
+      if (byState) return byState.id;
+    }
+
     const pendingIds = [...this.pendingAuth.keys()];
-    const match = pendingIds
+    const inMemory = pendingIds
       .map((id) => MCP_TARGETS.find((t) => t.id === id))
       .filter(Boolean)
       .filter((t) => t.kind === kind)
       .sort((a, b) => a.order - b.order)[0];
-    return match?.id || null;
+    if (inMemory) return inMemory.id;
+
+    const saved = tokenStore.loadPendingAuth();
+    if (saved?.mcpId) {
+      const byDisk = MCP_TARGETS.find((t) => t.id === saved.mcpId && t.kind === kind);
+      if (byDisk) return byDisk.id;
+    }
+
+    const next = MCP_TARGETS.find(
+      (t) => t.kind === kind && !this.sessions.get(t.id)?.connected
+    );
+    return next?.id || null;
   }
 }
 

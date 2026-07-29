@@ -126,12 +126,15 @@ async function loadApp() {
       const state = req.query.state ? String(req.query.state) : '';
 
       if (error) {
+        const desc = req.query.error_description
+          ? String(req.query.error_description)
+          : '';
         return res
           .status(400)
           .send(
             htmlPage(
               'Authorization failed',
-              `<h1>Authorization failed</h1><p>${error}</p><p><a href="/">Return to app</a></p>`
+              `<h1>Authorization failed</h1><p>${error}${desc ? `: ${desc}` : ''}</p><p><a href="/">Return to app</a></p>`
             )
           );
       }
@@ -147,19 +150,8 @@ async function loadApp() {
           );
       }
 
-      let mcpId = mcpManager.resolvePendingForCallback(kind);
-      if (!mcpId && state) {
-        const candidate = MCP_TARGETS.find((t) => t.id === state && t.kind === kind);
-        if (candidate) mcpId = candidate.id;
-      }
-      if (!mcpId) {
-        const next = MCP_TARGETS.find(
-          (t) =>
-            t.kind === kind &&
-            !mcpManager.getStatus().connections.find((c) => c.id === t.id)?.connected
-        );
-        mcpId = next?.id;
-      }
+      const mcpId = mcpManager.resolvePendingForCallback(kind, state);
+      console.log(`[oauth/${kind}] callback state=${state || '(none)'} → mcpId=${mcpId || '(none)'}`);
 
       if (!mcpId) {
         return res
@@ -182,12 +174,13 @@ async function loadApp() {
       return res.redirect('/?connected=1');
     } catch (err) {
       console.error(`[oauth/${kind}]`, err);
+      const message = err?.message || String(err);
       return res
         .status(500)
         .send(
           htmlPage(
             'OAuth error',
-            `<h1>OAuth error</h1><p>${err.message || String(err)}</p><p><a href="/">Return to app</a></p>`
+            `<h1>OAuth error</h1><p>${message}</p><p>Try <a href="/">Disconnect / Connect</a> again.</p>`
           )
         );
     }
@@ -211,6 +204,10 @@ async function loadApp() {
   console.log(
     '[boot] MCP targets:',
     MCP_TARGETS.map((t) => `${t.label} → ${t.url}`).join(', ')
+  );
+  console.log(
+    '[boot] OAuth redirect URIs:',
+    MCP_TARGETS.map((t) => `${t.id}: ${t.redirectUri}`).join(' | ')
   );
 
   mcpManager.softReconnectAll().catch((err) => {

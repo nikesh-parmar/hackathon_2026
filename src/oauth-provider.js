@@ -37,6 +37,11 @@ export class FileOAuthClientProvider {
     return this._clientMetadata;
   }
 
+  /** Returned as OAuth `state` so callbacks can identify which MCP finished. */
+  state() {
+    return this.mcpId;
+  }
+
   clientInformation() {
     return tokenStore.loadClientInformation(this.mcpId);
   }
@@ -76,6 +81,14 @@ export class FileOAuthClientProvider {
     return verifier;
   }
 
+  saveDiscoveryState(state) {
+    tokenStore.saveDiscovery(this.mcpId, state);
+  }
+
+  discoveryState() {
+    return tokenStore.loadDiscovery(this.mcpId);
+  }
+
   async invalidateCredentials(scope) {
     if (scope === 'all') {
       tokenStore.clearAll(this.mcpId);
@@ -91,6 +104,10 @@ export class FileOAuthClientProvider {
     }
     if (scope === 'verifier') {
       tokenStore.clearVerifier(this.mcpId);
+      return;
+    }
+    if (scope === 'discovery') {
+      tokenStore.clearDiscovery(this.mcpId);
     }
   }
 }

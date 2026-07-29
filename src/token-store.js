@@ -68,13 +68,35 @@ export const tokenStore = {
     removeFile(fileFor(mcpId, 'verifier'));
   },
 
+  loadDiscovery(mcpId) {
+    return readJson(fileFor(mcpId, 'discovery'));
+  },
+  saveDiscovery(mcpId, state) {
+    writeJson(fileFor(mcpId, 'discovery'), state);
+  },
+  clearDiscovery(mcpId) {
+    removeFile(fileFor(mcpId, 'discovery'));
+  },
+
+  loadPendingAuth() {
+    return readJson(path.join(DATA_DIR, 'pending-auth.json'));
+  },
+  savePendingAuth(payload) {
+    writeJson(path.join(DATA_DIR, 'pending-auth.json'), payload);
+  },
+  clearPendingAuth() {
+    removeFile(path.join(DATA_DIR, 'pending-auth.json'));
+  },
+
   clearAll(mcpId) {
     this.clearTokens(mcpId);
     this.clearClientInformation(mcpId);
     this.clearVerifier(mcpId);
+    this.clearDiscovery(mcpId);
   },
 
   clearEverything(mcpIds) {
     for (const id of mcpIds) this.clearAll(id);
+    this.clearPendingAuth();
   }
 };
