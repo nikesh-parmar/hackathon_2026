@@ -28,15 +28,28 @@ Copy `.env.example` to `.env` if you need overrides. Defaults:
 | --- | --- |
 | `LOOMI_MCP_URLS` | `https://eu.connect.loomi.ai/mcp,https://uk.connect.loomi.ai/mcp` |
 | `GLEAN_MCP_URL` | `https://bloomreach-be.glean.com/mcp/default` |
-| `PORT` | `3847` |
-| `HOST` | `localhost` |
+| `PORT` | `3847` (Render sets this) |
+| `HOST` | `localhost` locally; `0.0.0.0` on Render |
+| `BASE_URL` | Public origin for OAuth callbacks (defaults to `RENDER_EXTERNAL_URL` on Render) |
 
-OAuth callbacks:
+OAuth callbacks (local):
 
 - Loomi: `http://localhost:3847/oauth/callback`
 - Glean: `http://localhost:3847/oauth/glean/callback`
 
+On Render, callbacks use your `https://….onrender.com` origin.
+
 Tokens are stored under `.data/` (gitignored). **Disconnect** clears them.
+
+## Render
+
+Web service settings:
+
+- **Build command:** `npm install`
+- **Start command:** `npm start`
+- Branch with this app (usually `main`)
+
+The app binds `0.0.0.0:$PORT` on Render and uses `RENDER_EXTERNAL_URL` for OAuth redirect URIs. Note: `.data/` is ephemeral unless you attach a persistent disk.
 
 ## API
 

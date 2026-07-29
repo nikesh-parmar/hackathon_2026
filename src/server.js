@@ -49,6 +49,10 @@ function htmlPage(title, body) {
 </body></html>`;
 }
 
+app.get('/health', (_req, res) => {
+  res.status(200).json({ ok: true });
+});
+
 app.get('/api/status', (_req, res) => {
   res.json(mcpManager.getStatus());
 });
@@ -181,14 +185,19 @@ app.get('*', (_req, res) => {
 });
 
 async function main() {
-  await mcpManager.softReconnectAll();
-
+  // Bind immediately so Render health checks succeed; reconnect tokens in background.
   app.listen(PORT, HOST, async () => {
-    console.log(`Digital Client Services listening at ${BASE_URL}`);
+    console.log(`Digital Client Services listening on ${HOST}:${PORT}`);
+    console.log(`Public URL (OAuth callbacks): ${BASE_URL}`);
     console.log(
       'MCP targets:',
       MCP_TARGETS.map((t) => `${t.label} → ${t.url}`).join(', ')
     );
+
+    mcpManager.softReconnectAll().catch((err) => {
+      console.warn('Background MCP reconnect failed:', err.message || err);
+    });
+
     if (OPEN_BROWSER) {
       try {
         await open(BASE_URL);
