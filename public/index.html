@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Digital Client Services</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="atmosphere" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div class="topbar-copy">
+        <p class="eyebrow">Bloomreach</p>
+        <p class="product-inline">Digital Client Services</p>
+      </div>
+      <div class="topbar-actions">
+        <span id="connection-badge" class="badge badge-offline" aria-live="polite">
+          Offline
+        </span>
+        <button id="connect-btn" type="button" class="btn btn-primary">Connect</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="hero" aria-labelledby="brand-title">
+        <h1 id="brand-title" class="brand-title">Digital Client Services</h1>
+        <p class="hero-line">
+          Connect once, then select the organization and project you want to work with.
+        </p>
+      </section>
+
+      <section class="picker" aria-label="Project selection">
+        <div class="field">
+          <label for="organization-select">Organization</label>
+          <select id="organization-select" disabled>
+            <option value="">Connect to load organizations</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="project-select">Project</label>
+          <select id="project-select" disabled>
+            <option value="">Choose an organization first</option>
+          </select>
+        </div>
+
+        <p id="status-message" class="status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
