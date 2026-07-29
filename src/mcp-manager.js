@@ -154,9 +154,9 @@ export class McpManager {
   /**
    * Complete OAuth for a pending MCP target, then continue the sequence.
    *
-   * Important: after finishAuth, always connect with a *new* transport.
-   * The transport used for the initial UnauthorizedError attempt is already
-   * started and cannot be reused (SDK throws "already started").
+   * Never reuse a transport that already went through Client.connect()/start().
+   * finishAuth may use the pending transport (for in-memory resource metadata),
+   * then we always open a brand-new transport for the authenticated session.
    */
   async finishOAuth(mcpId, authorizationCode) {
     const target = MCP_TARGETS.find((t) => t.id === mcpId);
@@ -170,27 +170,36 @@ export class McpManager {
         redirectUrl: target.redirectUri
       });
 
-    // Prefer the in-memory transport (has resource metadata from the 401),
-    // otherwise a fresh transport restored via persisted discovery state.
-    const authTransport =
+    // Transport used only for the code→token exchange (may already be started).
+    const exchangeTransport =
       pending?.transport ||
       new StreamableHTTPClientTransport(new URL(target.url), {
         authProvider: provider
       });
 
     console.log(`[oauth] Exchanging code for ${target.label} (${mcpId})`);
-    await authTransport.finishAuth(authorizationCode);
-    tokenStore.clearVerifier(mcpId);
-
     try {
-      await authTransport.close?.();
-    } catch {
-      // ignore
+      await exchangeTransport.finishAuth(authorizationCode);
+    } finally {
+      this.pendingAuth.delete(mcpId);
+      tokenStore.clearVerifier(mcpId);
+      // Detach from session so #closeSession cannot revive this transport.
+      const session = this.sessions.get(mcpId);
+      if (session?.transport === exchangeTransport) {
+        session.transport = null;
+        session.provider = null;
+        session.client = null;
+        session.connected = false;
+      }
+      try {
+        await exchangeTransport.close?.();
+      } catch {
+        // ignore — close() does not clear "started", so this instance is dead
+      }
     }
-    this.pendingAuth.delete(mcpId);
 
-    // Fresh transport + client now that tokens are on disk
-    await this.#connectTarget(mcpId, { allowRedirect: false, reusePending: false });
+    // Always a new transport after tokens are saved.
+    await this.#connectTarget(mcpId, { allowRedirect: false });
     console.log(`[oauth] ${target.label} authorized and connected`);
 
     return this.beginConnect();
@@ -366,7 +375,7 @@ export class McpManager {
     return parseToolPayload(result);
   }
 
-  async #connectTarget(mcpId, { allowRedirect, reusePending = false }) {
+  async #connectTarget(mcpId, { allowRedirect }) {
     const target = MCP_TARGETS.find((t) => t.id === mcpId);
     if (!target) throw new Error(`Unknown MCP target: ${mcpId}`);
 
@@ -377,25 +386,19 @@ export class McpManager {
       return;
     }
 
+    // Drop any previous session transport. Never reuse a started transport.
     await this.#closeSession(mcpId);
 
-    let provider;
-    let transport;
-
-    if (reusePending && this.pendingAuth.has(mcpId)) {
-      ({ provider, transport } = this.pendingAuth.get(mcpId));
-    } else {
-      provider = new FileOAuthClientProvider({
-        mcpId: target.id,
-        redirectUrl: target.redirectUri,
-        onRedirect: (url) => {
-          console.log(`[oauth:${target.id}] Authorization required → ${url}`);
-        }
-      });
-      transport = new StreamableHTTPClientTransport(new URL(target.url), {
-        authProvider: provider
-      });
-    }
+    const provider = new FileOAuthClientProvider({
+      mcpId: target.id,
+      redirectUrl: target.redirectUri,
+      onRedirect: (url) => {
+        console.log(`[oauth:${target.id}] Authorization required → ${url}`);
+      }
+    });
+    const transport = new StreamableHTTPClientTransport(new URL(target.url), {
+      authProvider: provider
+    });
 
     const client = new Client(
       { name: 'digital-client-services', version: '0.1.0' },
@@ -420,11 +423,14 @@ export class McpManager {
         allowRedirect &&
         (err instanceof UnauthorizedError || err?.name === 'UnauthorizedError')
       ) {
+        // Keep transport only for finishAuth. Detach from session so a later
+        // #closeSession cannot close it before the OAuth callback runs.
+        session.transport = null;
+        session.provider = null;
         this.pendingAuth.set(mcpId, { transport, provider });
         throw err;
       }
 
-      // Close failed transport
       try {
         await transport.close?.();
       } catch {

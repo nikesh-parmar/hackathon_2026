@@ -15,7 +15,7 @@ app.disable('x-powered-by');
 
 // Bind ASAP so Render detects an open port before heavier MCP imports finish.
 app.get('/health', (_req, res) => {
-  res.status(200).json({ ok: true });
+  res.status(200).json({ ok: true, version: 'oauth-transport-v2' });
 });
 
 const server = app.listen(PORT, BIND_HOST, () => {
@@ -180,7 +180,7 @@ async function loadApp() {
         .send(
           htmlPage(
             'OAuth error',
-            `<h1>OAuth error</h1><p>${message}</p><p>Try <a href="/">Disconnect / Connect</a> again.</p>`
+            `<h1>OAuth error</h1><p>${message}</p><p><a href="/">Back to Digital Client Services</a> — click Disconnect, then Connect again.</p>`
           )
         );
     }
